@@ -1,0 +1,22 @@
+# 前端依赖
+node_modules/
+
+# 前端构建产物
+dist/
+
+# 后端构建产物
+target/
+
+# 日志和临时文件
+*.log
+cp.txt
+*.tmp
+
+# IDEA 配置和备份
+.idea/
+.idea.bak/
+*.iml
+
+# 系统文件
+.DS_Store
+Thumbs.db

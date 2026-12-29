@@ -1,0 +1,53 @@
+# 一键启动：MySQL 8 + Spring Boot 后端 + Nginx 前端
+# 使用方式：docker compose up -d --build   访问 http://localhost:8080
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: grade-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: grade_system
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动执行建表与测试数据脚本（按文件名顺序执行）
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: grade-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: grade_system
+      MYSQL_USER: root
+      MYSQL_PASSWORD: "123456"
+      TZ: Asia/Shanghai
+    ports:
+      - "9090:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: grade-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql-data:
