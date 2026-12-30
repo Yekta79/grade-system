@@ -153,7 +153,7 @@
 `try_files ... /index.html` 回退。对外端口：前端 8080，后端 9090，MySQL 3307。
 
 **我的核验：** 按脚本文件名字典序，`data.sql` 会先于 `schema.sql` 执行，因此改名为 `01_schema.sql`、`02_data.sql`；
-在本地验证了后端 jar 与前端 `dist` 均可正常启动，Docker 编排文件交由有 Docker 环境的机器执行。
+在本地验证了后端 jar 与前端 `dist` 均可正常启动。2026 年 12 月 30 日又在 Windows 本机安装 Docker Desktop 29.10.2 与 WSL 2，实际执行 `docker compose up -d --build`，三个容器均启动并完成接口、页面和初始化数据验证。
 
 ---
 
@@ -187,7 +187,7 @@
 | 建表脚本 | MySQL 8.0.46 实际执行 | 通过 |
 | 测试数据脚本 | 导入后执行统计 SQL 校验数量 | 通过（220/20/20/150/3000） |
 | 前端页面（14 个业务页面，另有布局和图表组件） | `npm run build` + 浏览器逐页操作并人工截图 | 通过，调整 3 处列宽与图表参数 |
-| Docker 编排 | 语法检查 + 本地等价环境验证 | 未在 Docker 中实跑（本机无 Docker），已提供等价验证说明 |
+| Docker 编排 | Docker Desktop 29.10.2、Docker Compose v5.8.1 实际构建并启动 | 通过：MySQL 容器健康检查为 `healthy`，前端映射 `8080`、后端映射 `9090`；前端首页 HTTP 200，经 Nginx 代理调用登录接口返回 `code=200`；数据库含 220 名学生、20 名教师、20 门课程、150 条教学任务、3000 条成绩 |
 | 报告文字 | 与代码、SQL、截图逐条比对 | 修正少量与实现不符的描述 |
 
 ---
@@ -316,7 +316,7 @@ if (!"TEACHER".equals(user.getRole())
 ### 3. 没有采用的 AI 建议或需要继续核验的内容
 
 - 没有把“代码能生成”直接等同于“业务正确”，成绩权重、绩点分段、提交条件和权限范围均以实际代码与测试结果为准；
-- Docker 编排虽然已经编写完成，但本机缺少 Docker 实机运行条件，因此报告和答辩中应如实说明“已完成配置与静态检查，尚未在 Docker 环境完成端到端运行”；
+- Docker 编排最初因本机缺少 Docker 而只完成静态检查；2026 年 12 月 30 日完成 WSL 2、Docker Desktop 安装和首次构建。首次拉取 Docker Hub 镜像超时，配置国内镜像源后解决；后端 Maven 依赖下载较慢，又增加 `backend/settings-docker.xml` 并在 Dockerfile 中使用阿里云 Maven 源。最终容器启动、登录、页面和数据初始化均验证通过；
 - 当前测试以接口调用、页面操作和 SQL 数据核对为主，尚未形成完整的 JUnit 自动化测试集；
 - 成绩批量保存采用状态判断和数据库唯一键，未引入乐观锁版本号或分布式锁。该方案适合单机课程演示；若扩展为多人高并发教务系统，可进一步增加 `version` 乐观锁、操作日志、成绩变更审批和 Redis 分布式锁等机制；
 - 当前 JWT 方案未实现刷新令牌、服务端 Token 黑名单和细粒度数据权限规则。若用于真实生产环境，还需要补充 Token 过期与刷新、密码强度策略、登录失败锁定、操作审计和敏感数据加密。
@@ -427,4 +427,114 @@ docker compose up -d --build
    MySQL 官方镜像按文件名排序执行初始化 SQL，因此将脚本命名为 `01_schema.sql` 和 `02_data.sql`，保证先建表再插入数据。
 
 10. **当前系统还有哪些不足？**  
-    缺少自动化测试、成绩变更审批流、操作审计、Token 刷新与黑名单、并发修改控制；Docker 端到端运行也需要在安装 Docker 的环境中实际验证。这些内容可以作为后续优化方向，而不是宣称已经实现。
+    缺少自动化测试、成绩变更审批流、操作审计、Token 刷新与黑名单、并发修改控制。Docker 部署已于 2026 年 12 月 30 日在本机完成首次构建、启动和核心接口验证；后续若更换电脑或服务器，仍应重新执行一次完整构建和数据初始化检查。这些内容可以作为后续优化方向，而不是宣称已经实现。
+
+## 九、Docker 首次实机部署记录
+
+### 1. 部署环境
+
+- 操作系统：Windows 11；
+- WSL：WSL 2，版本 3.0.5.0；
+- Docker Desktop：29.10.2；
+- Docker Compose：v5.8.1；
+- 项目目录：`C:\Users\lenovo\Doubao\chats\2026-12-21\new-chat\grade-system`。
+
+### 2. 首次构建遇到的问题与处理
+
+**问题一：Docker Hub 拉取超时。**
+
+`mysql:8.0` 等基础镜像访问 `registry-1.docker.io` 超时。处理方式是在 Docker Engine 配置中加入国内镜像源：
+
+```json
+{
+  "registry-mirrors": [
+    "https://docker.1ms.run",
+    "https://docker.m.daocloud.io",
+    "https://docker.xuanyuan.me",
+    "https://docker.nju.edu.cn"
+  ]
+}
+```
+
+重启 Docker Desktop 后，`docker info` 能显示上述镜像地址，MySQL、Maven、JRE、Node 和 Nginx 基础镜像可继续拉取。
+
+**问题二：后端 Maven 依赖下载缓慢。**
+
+后端构建阶段使用 Maven 官方中央仓库，依赖下载速度不稳定。为此新增 `backend/settings-docker.xml`，配置阿里云公共仓库和 Spring 仓库，并把 `backend/Dockerfile` 的两条 Maven 命令改为显式使用该配置：
+
+```dockerfile
+COPY settings-docker.xml /root/.m2/settings.xml
+RUN mvn -B -s /root/.m2/settings.xml dependency:go-offline
+RUN mvn -B -s /root/.m2/settings.xml clean package -DskipTests
+```
+
+### 3. 启动与验证命令
+
+```powershell
+cd C:\Users\lenovo\Doubao\chats\2026-12-21\new-chat\grade-system
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 backend
+```
+
+实际容器状态为：
+
+| 容器 | 状态 | 端口映射 |
+| --- | --- | --- |
+| `grade-mysql` | `Up (healthy)` | `3307:3306` |
+| `grade-backend` | `Up` | `9090:8080` |
+| `grade-frontend` | `Up` | `8080:80` |
+
+后端日志出现：
+
+```text
+Tomcat started on port 8080 (http) with context path '/api'
+Started GradeSystemApplication in 4.109 seconds
+```
+
+前端访问结果：
+
+```text
+GET http://localhost:8080/ -> HTTP 200
+```
+
+经 Nginx 反向代理调用登录接口：
+
+```http
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"123456"}
+```
+
+返回：
+
+```json
+{
+  "code": 200,
+  "msg": "登录成功",
+  "data": {
+    "username": "admin",
+    "role": "ADMIN",
+    "realName": "系统管理员"
+  }
+}
+```
+
+数据库初始化数据核对结果：
+
+| 表 | 记录数 |
+| --- | ---: |
+| `student` | 220 |
+| `teacher` | 20 |
+| `course` | 20 |
+| `teaching_task` | 150 |
+| `score` | 3000 |
+
+浏览器演示地址为：
+
+```text
+http://localhost:8080
+```
+
+演示账号仍为 `admin/123456`、`T2024006/123456`、`20240201/123456`。
