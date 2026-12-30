@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>大学成绩管理系统E-R图</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff;font-family:"Microsoft YaHei","SimHei",sans-serif;}
+  svg{display:block;width:1400px;height:880px;}
+  .entity{fill:#eef4ff;stroke:#2f54eb;stroke-width:1.6;}
+  .title{font-size:16px;font-weight:700;fill:#1f2329;text-anchor:middle;}
+  .fields{font-size:11px;fill:#4e5969;text-anchor:middle;}
+  .rel{stroke:#646a73;stroke-width:1.4;fill:none;}
+  .dash{stroke-dasharray:6 5;}
+  .label{font-size:11px;fill:#4e5969;text-anchor:middle;}
+  .line-bg{stroke:#fff;stroke-width:4;fill:none;}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1400 880" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#646a73"/>
+    </marker>
+  </defs>
+
+  <path class="line-bg" d="M216 69 H270"/>
+  <path class="rel" d="M216 69 H270" marker-end="url(#arrow)"/>
+  <text class="label" x="243" y="58">1:N</text>
+
+  <path class="line-bg" d="M446 69 H500"/>
+  <path class="rel" d="M446 69 H500" marker-end="url(#arrow)"/>
+  <text class="label" x="473" y="58">1:N</text>
+
+  <path class="line-bg" d="M676 69 H730"/>
+  <path class="rel" d="M676 69 H730" marker-end="url(#arrow)"/>
+  <text class="label" x="703" y="58">1:N</text>
+
+  <path class="line-bg" d="M128 98 V170"/>
+  <path class="rel" d="M128 98 V170" marker-end="url(#arrow)"/>
+  <text class="label" x="151" y="139">1:N</text>
+
+  <path class="line-bg" d="M184 96 C280 130 390 150 500 190"/>
+  <path class="rel" d="M184 96 C280 130 390 150 500 190" marker-end="url(#arrow)"/>
+  <text class="label" x="330" y="132">开课院系</text>
+
+  <path class="line-bg" d="M216 359 H500"/>
+  <path class="rel" d="M216 359 H500" marker-end="url(#arrow)"/>
+  <text class="label" x="358" y="348">1:N</text>
+
+  <path class="line-bg" d="M588 228 V330"/>
+  <path class="rel" d="M588 228 V330" marker-end="url(#arrow)"/>
+  <text class="label" x="615" y="283">1:N</text>
+
+  <path class="line-bg" d="M358 228 C390 270 450 286 515 330"/>
+  <path class="rel" d="M358 228 C390 270 450 286 515 330" marker-end="url(#arrow)"/>
+  <text class="label" x="421" y="274">1:N</text>
+
+  <path class="line-bg" d="M600 98 V118 H714 V330"/>
+  <path class="rel" d="M600 98 V118 H714 V330" marker-end="url(#arrow)"/>
+  <text class="label" x="742" y="226">1:N</text>
+
+  <path class="line-bg" d="M818 98 V330"/>
+  <path class="rel" d="M818 98 V330" marker-end="url(#arrow)"/>
+  <text class="label" x="845" y="218">1:N</text>
+
+  <path class="line-bg" d="M676 359 H770"/>
+  <path class="rel" d="M676 359 H770" marker-end="url(#arrow)"/>
+  <text class="label" x="723" y="348">1:N</text>
+
+  <path class="line-bg dash" d="M1118 330 C1118 250 1010 175 906 84"/>
+  <path class="rel dash" d="M1118 330 C1118 250 1010 175 906 84" marker-end="url(#arrow)"/>
+  <text class="label" x="1055" y="210">学生账号 1:1</text>
+
+  <path class="line-bg dash" d="M1030 359 C820 350 650 270 446 205"/>
+  <path class="rel dash" d="M1030 359 C820 350 650 270 446 205" marker-end="url(#arrow)"/>
+  <text class="label" x="760" y="320">教师账号 1:1</text>
+
+  <g>
+    <rect class="entity" x="40" y="40" width="176" height="58" rx="8"/>
+    <text class="title" x="128" y="63">院系 department</text>
+    <text class="fields" x="128" y="83">id、dept_code、dept_name</text>
+  </g>
+  <g>
+    <rect class="entity" x="270" y="40" width="176" height="58" rx="8"/>
+    <text class="title" x="358" y="63">专业 major</text>
+    <text class="fields" x="358" y="83">id、major_code、dept_id</text>
+  </g>
+  <g>
+    <rect class="entity" x="500" y="40" width="176" height="58" rx="8"/>
+    <text class="title" x="588" y="63">班级 clazz</text>
+    <text class="fields" x="588" y="83">id、class_code、major_id</text>
+  </g>
+  <g>
+    <rect class="entity" x="730" y="40" width="176" height="58" rx="8"/>
+    <text class="title" x="818" y="63">学生 student</text>
+    <text class="fields" x="818" y="83">id、student_no、clazz_id</text>
+  </g>
+  <g>
+    <rect class="entity" x="270" y="170" width="176" height="58" rx="8"/>
+    <text class="title" x="358" y="193">教师 teacher</text>
+    <text class="fields" x="358" y="213">id、teacher_no、dept_id</text>
+  </g>
+  <g>
+    <rect class="entity" x="500" y="170" width="176" height="58" rx="8"/>
+    <text class="title" x="588" y="193">课程 course</text>
+    <text class="fields" x="588" y="213">id、course_code、credit</text>
+  </g>
+  <g>
+    <rect class="entity" x="40" y="330" width="176" height="58" rx="8"/>
+    <text class="title" x="128" y="353">学期 semester</text>
+    <text class="fields" x="128" y="373">id、semester_code、dates</text>
+  </g>
+  <g>
+    <rect class="entity" x="500" y="330" width="176" height="58" rx="8"/>
+    <text class="title" x="588" y="353">教学任务 task</text>
+    <text class="fields" x="588" y="373">semester/course/teacher/class</text>
+  </g>
+  <g>
+    <rect class="entity" x="770" y="330" width="176" height="58" rx="8"/>
+    <text class="title" x="858" y="353">成绩 score</text>
+    <text class="fields" x="858" y="373">usual、exam、total、point</text>
+  </g>
+  <g>
+    <rect class="entity" x="1030" y="330" width="176" height="58" rx="8"/>
+    <text class="title" x="1118" y="353">系统用户 sys_user</text>
+    <text class="fields" x="1118" y="373">username、role、ref_id</text>
+  </g>
+
+  <text x="700" y="470" text-anchor="middle" font-size="13" fill="#4e5969">
+    教学任务由学期、课程、教师、班级共同确定；成绩以“教学任务 + 学生”为唯一约束，提交后通过状态字段控制锁定。
+  </text>
+</svg>
+</body>
+</html>
